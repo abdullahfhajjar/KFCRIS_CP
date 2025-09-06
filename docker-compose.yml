@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  kfcris-copilot:
+    build: .
+    ports:
+      - "8008:8008"
+    volumes:
+      - ./data:/app/data
+      - ./index:/app/index
+    environment:
+      - DOCS_DIR=/app/data
+      - INDEX_DIR=/app/index
+      - OLLAMA_URL=http://ollama:11434
+    depends_on:
+      - ollama
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    environment:
+      - OLLAMA_MODELS=gpt-oss:20b,llama3.1:8b
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+volumes:
+  ollama-data:
